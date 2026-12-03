@@ -1,0 +1,10 @@
+task,model,schedule,status,geometry,seeds,n_runs,mean_test_nmse,sample_sd_across_seeds,mean_median_seconds
+rl,dense-adapted,direct,synthetic_smoke_only,,20260920,1,0.8197979927062988,not estimated (one seed),0.0018277000053785741
+rl,fixed,direct,synthetic_smoke_only,,20260920,1,0.5219661742448807,not estimated (one seed),0.0018452000222168863
+rl,gamma-only,direct,synthetic_smoke_only,,20260920,1,0.5219590216875076,not estimated (one seed),0.0015856999962124974
+rl,mlem,none,synthetic_smoke_only,,20260920,1,0.47493720054626465,not estimated (one seed),0.0019498999754432589
+rl,no-correction,direct,synthetic_smoke_only,,20260920,1,0.5219502747058868,not estimated (one seed),0.0016095000028144568
+rl,penalized,none,synthetic_smoke_only,,20260920,1,0.47495798766613007,not estimated (one seed),0.0018711999873630702
+rl,unet,direct,synthetic_smoke_only,,20260920,1,0.8638855218887329,not estimated (one seed),0.0013928999833296984
+rl,unfolded,direct,synthetic_smoke_only,,20260920,1,0.5219382643699646,not estimated (one seed),0.002017799997702241
+rl,unfolded,progressive,synthetic_smoke_only,,20260920,1,0.5219468474388123,not estimated (one seed),0.0023635999823454767

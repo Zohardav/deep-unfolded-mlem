@@ -78,8 +78,9 @@ class UnfoldedLayer(nn.Module):
 
 
 class DeepUnfoldedMLEM(nn.Module):
-    def __init__(self, gamma_init: float, correction_init: float, layers: int = 10):
+    def __init__(self, gamma_init: float, correction_init: float, layers: int = 10, *, use_correction: bool = True):
         super().__init__()
+        self.use_correction = use_correction
         self.layers = nn.ModuleList([UnfoldedLayer(gamma_init, correction_init) for _ in range(layers)])
 
     def forward(self, operator, y: torch.Tensor, shape: tuple[int, int], b: torch.Tensor | float = 0.0, depth: int = 10) -> list[torch.Tensor]:
@@ -90,7 +91,7 @@ class DeepUnfoldedMLEM(nn.Module):
             a, be, g = layer.alpha, layer.beta, layer.gamma
             p = operator.adjoint(y / (a * operator.forward(x) + be * b + EPS))
             u, v = regularizer_terms(x)
-            c = layer.correction(x, p, u, v)
+            c = layer.correction(x, p, u, v) if self.use_correction else 0.0
             x = (x * (a * p + g * v) / (a * s + c + g * u + EPS)).clamp_min(0)
             trajectory.append(x)
         return trajectory

@@ -58,7 +58,7 @@ def adjoint_error(operator, x: torch.Tensor, z: torch.Tensor) -> float:
 @torch.no_grad()
 def tune_rl_gamma(op, validation, device, cfg, quick: bool) -> tuple[float, list[dict]]:
     rows = []
-    limit = 128 if quick else len(validation["truth"]); iterations = 30 if quick else 300
+    limit = min(128, len(validation["truth"])) if quick else len(validation["truth"]); iterations = 30 if quick else 300
     for gamma in cfg["gamma_grid"]:
         values = []
         for ids in batches(limit, 128, shuffle=False, seed=0):
@@ -73,7 +73,7 @@ def tune_rl_gamma(op, validation, device, cfg, quick: bool) -> tuple[float, list
 @torch.no_grad()
 def tune_compton_gamma(cache, manifest, device, cfg, quick: bool) -> tuple[float, list[dict]]:
     bags0, sources0 = manifest["validation_event_indices"], manifest["validation_source_ids"]
-    limit = 128 if quick else len(bags0); iterations = 20 if quick else 100; rows = []
+    limit = min(128, len(bags0)) if quick else len(bags0); iterations = 20 if quick else 100; rows = []
     for gamma in cfg["gamma_grid"]:
         values = []
         for ids in batches(limit, 64, shuffle=False, seed=0):
@@ -287,39 +287,11 @@ def sanity_report(rl_op, cache, manifest, rl_model, comp_model, rl_final, comp_f
     return report
 
 
-def write_readme(metrics: dict, learned: dict, runtime: list[dict], env: dict) -> None:
-    text = f"""# Deep-Unfolded Penalized MLEM - simple reproduction
-
-This project is a compact PyTorch reproduction of the synthetic Richardson-Lucy and Compton-camera experiments in *Deep-Unfolded Penalized MLEM for Rapid Poisson Image Reconstruction*. It retains the analytical forward/adjoint operators, implements classical MLEM, fixed-gamma quadratically penalized MLEM, and the specified ten-layer unfolded model, and generates all four figures plus measured runtimes from the supplied frozen data.
-
-## Install and run
-
-```powershell
-python -m pip install -r requirements.txt
-python run_all.py
-```
-
-Quick smoke test: `python run_all.py --quick`. Full runs resume from the last completed optimization stage in `checkpoints/`. The active Compton split is `outputs/compton_split_manifest_nonempty.npz` and its model is in `checkpoints/compton_uniform/`; the older manifest and `checkpoints/compton/` are retained only for comparison.
-
-## Data and model
-
-The RL experiment uses `train.npz`, `validation.npz`, and `test.npz` with the stored 9x9 PSF, 5,000-count observations, and zero background. The Compton experiment uses `compton_events_processed.npz`; it rejects nonphysical incident-energy angles, applies the prompt-required E1/E2 >= 15 keV threshold, selects only the 49 positions on [-15,15]^2 at z=200 mm, excludes event rows with no compatible pixels, and builds 10,880/2,240/2,560 disjoint 25-event bags. Continuous detector hits are mapped once to 5x5x1 mm voxel centers.
-
-Every unfolded layer has its own positive alpha, beta, gamma and a 4->8->1 two-convolution CNN with ReLU followed by a softplus correction. CNN inputs use deterministic per-channel RMS scaling. Both experiments have b=0, so beta remains in the architecture but is mathematically inactive. Training uses Adam with fresh optimizers and plateau schedulers for the required 19 stages: Seq L1, then Seq Lk and E2E L1:Lk for k=2,...,10. RL uses lr={CONFIG['rl']['lr']}, batch={CONFIG['rl']['batch']}, {CONFIG['rl']['epochs_seq']} epochs/stage; Compton uses lr={CONFIG['compton']['lr']}, batch={CONFIG['compton']['batch']}, {CONFIG['compton']['epochs_seq']} epochs/stage. Loss weights are 1.0/0.10/0.01.
-
-## Selected parameters, assumptions, and results
-
-Validation selected fixed penalized-MLEM gamma values of {metrics['selected_gamma']['rl']} (RL) and {metrics['selected_gamma']['compton']} (Compton). The Compton attachment did not specify mu_t; the configuration uses 0.035 mm^-1, a defensible approximate linear attenuation coefficient for CsI near 662 keV. Detector-boundary path length is the first ray exit from the 50x50x5 mm scatterer. Cone compatibility follows the required 360-point plane intersection. Rectangle statistics use {CONFIG['compton']['rectangle_realizations']} fixed-seed independently sampled realizations.
-
-For list-mode Compton data, `A^T 1` over the *observed* event rows is the simple backprojection, not the detector sensitivity over all possible measurements. Using it as MLEM sensitivity cancels much of the localization information. Because no full detector-efficiency calibration is supplied, this reproduction explicitly assumes a spatially uniform sensitivity `s=1` for Compton; RL still computes its exact `A^T 1`. This Compton approximation is not a calibrated physical sensitivity map. Voxelized detector coordinates cause substantial event/source mismatch: only about 19% of individual rows include their known source pixel, versus about 45% with unvoxelized coordinates. The mandated voxelization is retained.
-
-Hardware: Python {env['python']}, PyTorch {env['pytorch']}, device {env['device']} ({env.get('gpu') or env.get('cpu')}); {env['timing_repetitions']} timing repetitions. Measured medians: {', '.join(f"{r['algorithm']} {float(r['median_seconds']):.6f} s" for r in runtime)}.
-
-Final mean NMSE (classical / penalized / unfolded) is {metrics['final_mean_nmse']['rl_classical']:.4f} / {metrics['final_mean_nmse']['rl_penalized']:.4f} / {metrics['final_mean_nmse']['rl_unfolded']:.4f} for RL and {metrics['final_mean_nmse']['compton_classical']:.4f} / {metrics['final_mean_nmse']['compton_penalized']:.4f} / {metrics['final_mean_nmse']['compton_unfolded']:.4f} for the Compton rectangle. Learned scalars are in `outputs/learned_parameters.json`.
-
-The RL experiment reproduces the paper's key trend: ten learned layers outperform both 300-step baselines, while unregularized RL deteriorates with continued iteration. For Compton, classical MLEM improves initially but over-iteration worsens NMSE; penalized MLEM improves through 100 iterations. The ten-layer unfolded result beats both 100-step baselines but is worse than its own first layer, and none of the methods resolves the thin frame. These results must be interpreted with the uniform-sensitivity approximation and voxelization mismatch; no curves or reconstructions were altered to resemble the paper.
-"""
-    (ROOT / "README.md").write_text(text, encoding="utf-8")
+def write_legacy_report(metrics: dict, learned: dict, runtime: list[dict], env: dict) -> None:
+    """Persist measured data without replacing documentation or asserting outcomes."""
+    report = dict(status="compact_reproduction_not_verified_submission", metrics=metrics,
+                  learned_parameters=learned, runtime=runtime, environment=env)
+    (ROOT / "outputs" / "legacy_run_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -408,7 +380,7 @@ def main() -> None:
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     (output / "learned_parameters.json").write_text(json.dumps(learned, indent=2), encoding="utf-8")
     (output / "sanity_checks.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    if not args.quick: write_readme(metrics, learned, timing, environment)
+    if not args.quick: write_legacy_report(metrics, learned, timing, environment)
     print(f"Finished. Results: {output}", flush=True)
 
 
