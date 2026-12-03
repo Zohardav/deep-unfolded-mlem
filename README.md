@@ -24,10 +24,9 @@ The smoke commands need no downloaded data. Compton smoke data are artificial
 operator/feature fixtures, **not a Compton simulator**. Use new output directories
 for every run; existing experiment evidence is never overwritten.
 
-## New reproducible experiments
+## Reproducible experiments
 
 ```powershell
-# New synthetic RL dataset (not the original manuscript dataset).
 python -m repro.prepare_rl --output data/new-rectangles
 # Full predeclared LR search and three-seed experiment matrix.
 python -m repro.suite --task rl --data data/new-rectangles --output experiments/rl --device cuda
@@ -39,8 +38,3 @@ python -m repro.summarize experiments/rl --output experiments/rl-summary.csv
 Compton reconstruction. **Neither is an exact implementation of the named
 published model or the submitted baseline.** A small U-Net is also included.
 
-The original `run_all.py` remains available, requires external frozen datasets,
-and has its own older training objective/schedule. The missing `plotting.py` has
-been replaced with new plotting helpers. Legacy rectangle evaluation now uses
-test events only; legacy execution no longer overwrites this README with
-hard-coded outcome claims. See the audit before using legacy results.
