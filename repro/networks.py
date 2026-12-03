@@ -7,6 +7,8 @@ from torch import nn
 import torch.nn.functional as F
 
 from models import DeepUnfoldedMLEM, normalize_image
+from repro.compton_reference import ComptonNetReference
+from repro.dense_deconnet import DenseDeconNet
 
 
 class DenseBlock(nn.Module):
@@ -79,6 +81,10 @@ class UNetSmall(nn.Module):
 
 
 def make_model(name, cfg, shape):
+    if name == "dense-reference":
+        return DenseDeconNet(spatial_dims=2)
+    if name == "compton-reference":
+        return ComptonNetReference(shape=shape)
     if name == "dense-adapted":
         return DenseDeconNet2DAdapted()
     if name == "compton-adapted":
@@ -103,10 +109,14 @@ def predict(model, name, batch, depth):
     if isinstance(model, DeepUnfoldedMLEM):
         return model(batch["op"], batch["y"], batch["target"].shape[-2:],
                      b=batch["background"], depth=depth)[-1]
+    if name == "compton-reference":
+        return model(batch["events"])
     if name == "compton-adapted":
         return model(batch["events"])
     # Common deterministic input for image CNNs: observed RL image or CC
     # backprojection. Mean intensity 1 avoids 1/(H*W) input magnitudes.
     x = batch["y"] if batch["task"] == "rl" else batch["op"].adjoint(batch["y"])
     x = normalize_image(x) * (x.shape[-2] * x.shape[-1])
-    return model(x)
+    out = model(x)
+    # The reference microscopy head is signed; this Poisson-image adapter is not.
+    return normalize_image(F.softplus(out)) if name == "dense-reference" else out

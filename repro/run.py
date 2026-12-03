@@ -26,7 +26,7 @@ DEFAULT = dict(task="rl", seed=20260920, split_seed=20260920, layers=10,
                iterations=300, scheduler_factor=.5, scheduler_patience=5,
                early_stopping_patience=15, min_delta=0., clip_norm=5.,
                timing_warmup=5, timing_repetitions=20, threads=2)
-NAMES = ["dense-adapted", "compton-adapted", "unet", "unfolded", "no-correction", "gamma-only", "fixed", "mlem", "penalized"]
+NAMES = ["dense-reference", "compton-reference", "dense-adapted", "compton-adapted", "unet", "unfolded", "no-correction", "gamma-only", "fixed", "mlem", "penalized"]
 
 
 def write_json(path, obj):
@@ -262,8 +262,8 @@ def main(argv=None):
             raise ValueError("Synthetic checkpoints must stay in --smoke mode")
     if args.geometry and (not args.evaluate or cfg["task"] != "compton" or args.smoke):
         raise ValueError("Geometry is evaluation-only with a real-data Compton checkpoint")
-    if args.model == "compton-adapted" and cfg["task"] != "compton":
-        raise ValueError("compton-adapted requires detector-event features (--task compton)")
+    if args.model in ("compton-adapted", "compton-reference") and cfg["task"] != "compton":
+        raise ValueError(f"{args.model} requires detector-event features (--task compton)")
     positive = ("layers", "batch", "epochs", "seq_epochs", "joint_epochs", "exposure", "bag_events",
                 "iterations", "early_stopping_patience", "timing_repetitions", "threads", "gamma_init", "correction_init")
     if any(cfg[k] <= 0 for k in positive) or cfg["background"] < 0 or not cfg["lr_grid"] or any(lr <= 0 for lr in cfg["lr_grid"]):

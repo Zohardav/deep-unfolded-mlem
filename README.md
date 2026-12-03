@@ -7,6 +7,7 @@ DenseDeconNet/ComptonNet results. No paper-level performance claim is made here.
 
 ## Start here
 
+- [DenseDeconNet and ComptonNet implementations](docs/REFERENCE_BASELINES.md): sources, model options, and training commands.
 - [Reproducibility protocol and commands](docs/REPRODUCIBILITY.md): architectures,
   data, training, validation selection, ablations, generalization, metrics, timing.
 - [Provenance and discrepancy audit](docs/PROVENANCE.md): original commits,
@@ -16,8 +17,8 @@ DenseDeconNet/ComptonNet results. No paper-level performance claim is made here.
 ```powershell
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m repro.run --smoke --model dense-adapted --output experiments/smoke-dense
-python -m repro.run --smoke --task compton --model compton-adapted --output experiments/smoke-compton
+python -m repro.run --smoke --model dense-reference --output experiments/smoke-dense-reference
+python -m repro.run --smoke --task compton --model compton-reference --output experiments/smoke-compton-reference
 ```
 
 The smoke commands need no downloaded data. Compton smoke data are artificial
@@ -33,6 +34,7 @@ python -m repro.suite --task rl --data data/new-rectangles --output experiments/
 python -m repro.summarize experiments/rl --output experiments/rl-summary.csv
 ```
 
+The legacy options are still available for previously generated checkpoints.
 `dense-adapted` is a new 2D densely connected CNN inspired by DenseDeconNet;
 `compton-adapted` is a new accepted-event MLP adaptation inspired by direct
 Compton reconstruction. **Neither is an exact implementation of the named

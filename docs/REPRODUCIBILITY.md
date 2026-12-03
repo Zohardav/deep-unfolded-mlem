@@ -8,7 +8,7 @@ predeclared experimental choices, not recovered original hyperparameters.
 
 | Request | Runnable support | Remaining evidence needed |
 |---|---|---|
-| 8004: baseline architecture/configuration and validation | DenseDeconNet-inspired 2D adaptation, ComptonNet-inspired event adaptation, U-Net; JSON configs, trial logs, curves and checkpoint metadata | Original baseline source/configs/checkpoints and submitted-data runs |
+| 8004: baseline architecture/configuration and validation | DenseDeconNet and ComptonNet reference variants, legacy adaptations and U-Net; JSON configs, trial logs, curves and checkpoint metadata | Original baseline source/configs/checkpoints and submitted-data runs |
 | 8004: baseline optimization | Identical splits/objective, three LR candidates, all trial validation logs | Adequate-budget multi-seed runs and validation convergence assessment |
 | 8004 and 77B5: learned components/sensitivity | Full, no correction, gamma only, fixed scalars, classical/penalized MLEM | Matched and mismatched full experiments; calibrated CC sensitivity unavailable |
 | 8004: progressive versus direct | Same architecture/initialization and maximum data passes | Actual optimization effort and accuracy across seeds |
@@ -16,7 +16,7 @@ predeclared experimental choices, not recovered original hyperparameters.
 | 77B5: Compton geometries | Held-out two-point, line, cross, frame mixtures | Real event data; new detector geometry/continuous-source acquisitions |
 | Diffusion comparison | Protocol/limitations below | Not implemented or measured |
 
-## Architectures (all newly added baselines)
+## Legacy reproduction architectures
 
 All convolutions include bias. All CNN outputs use softplus followed by unit-mass
 normalization. There is no dropout, batch normalization, or augmentation. Layer
@@ -262,6 +262,13 @@ Compare at both a fixed latency budget and a reported quality budget, including
 all projections, prior evaluations, preprocessing and memory usage. Report whether
 external natural-image pretraining overlaps test sources. A generic denoising
 diffusion model is not by itself a valid Poisson inverse-problem baseline.
+
+## Reference architecture baselines
+
+See [DenseDeconNet and ComptonNet implementations](REFERENCE_BASELINES.md)
+for the independently written reference variants and runnable commands.
+The existing `repro.suite` experiment matrix is unchanged; train these variants
+separately with `repro.run` to preserve comparability with prior suite outputs.
 
 ## References and attribution boundary
 

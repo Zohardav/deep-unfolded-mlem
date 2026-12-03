@@ -123,3 +123,11 @@ nonzero exit codes and are marked as passed rejection checks by the driver.
 The GitHub Actions workflow adds CPU smoke checks for future changes. Its
 execution status is separate from these local observations and must be checked
 on the PR; this file does not claim a CI run succeeded.
+
+## Reference baseline checks
+
+Verified on CPU with Python 3.12 and PyTorch 2.15.0+cpu: the 23-test unit suite,
+both reference CLI training smoke commands, and frozen-checkpoint evaluation for
+each resulting checkpoint. The reloaded checkpoints reproduced their smoke
+test metrics. This checks that training, validation selection, and evaluation
+run end to end; it is not a benchmark or a substitute for the original results.
