@@ -1,0 +1,11 @@
+task,model,schedule,status,geometry,seeds,n_runs,mean_test_nmse,sample_sd_across_seeds,mean_median_seconds
+compton,compton-adapted,direct,synthetic_smoke_only,,20260920,1,0.9971439093351364,not estimated (one seed),0.000676499999826774
+compton,dense-adapted,direct,synthetic_smoke_only,,20260920,1,0.9967298060655594,not estimated (one seed),0.017400700016878545
+compton,fixed,direct,synthetic_smoke_only,,20260920,1,1.0946401357650757,not estimated (one seed),0.0007687000033911318
+compton,gamma-only,direct,synthetic_smoke_only,,20260920,1,1.0946259498596191,not estimated (one seed),0.0013905999949201941
+compton,mlem,none,synthetic_smoke_only,,20260920,1,1.1319023370742798,not estimated (one seed),0.001196099998196587
+compton,no-correction,direct,synthetic_smoke_only,,20260920,1,1.0946068465709686,not estimated (one seed),0.0009480000007897615
+compton,penalized,none,synthetic_smoke_only,,20260920,1,1.0905369818210602,not estimated (one seed),0.001101900008507073
+compton,unet,direct,synthetic_smoke_only,,20260920,1,0.9973034113645554,not estimated (one seed),0.008604300004662946
+compton,unfolded,direct,synthetic_smoke_only,,20260920,1,1.0946068167686462,not estimated (one seed),0.002756700007012114
+compton,unfolded,progressive,synthetic_smoke_only,,20260920,1,1.0946153700351715,not estimated (one seed),0.0027667999966070056

@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Local reproducibility data, checkpoints and scratch (curated docs/evidence is tracked).
+work/
+experiments/
+data/
+cache/
+checkpoints*/
+outputs*/

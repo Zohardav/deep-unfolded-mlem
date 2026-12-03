@@ -1,0 +1,28 @@
+name: Reproducibility smoke tests
+on: [push, pull_request]
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m repro.run --smoke --model dense-adapted --output work/dense
+      - run: python -m repro.run --smoke --task compton --model compton-adapted --output work/compton
+      - run: python -m repro.run --smoke --model unfolded --schedule progressive --output work/progressive
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-smoke-evidence-not-paper-results
+          path: |
+            work/**/history.jsonl
+            work/**/training.json
+            work/**/selection.json
+            work/**/environment.json
+            work/**/config.json
+            work/**/data_provenance.json
+            work/**/test_metrics.json
+            work/**/validation_curve.png

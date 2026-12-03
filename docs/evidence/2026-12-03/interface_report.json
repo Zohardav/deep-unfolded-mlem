@@ -1,0 +1,125 @@
+{
+  "status": "software_interface_tests_only",
+  "commands": [
+    {
+      "argv": [
+        "-m",
+        "repro.prepare_rl",
+        "--output",
+        "work\\interfaces\\rectangles",
+        "--sizes",
+        "8",
+        "4",
+        "4",
+        "--background",
+        "0.0001"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"output\": \"work\\\\interfaces\\\\rectangles\", \"splits\": {\"train\": 8, \"validation\": 4, \"test\": 4}, \"status\": \"new_data_not_submitted_experiment\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.run",
+        "--config",
+        "work\\interfaces\\short_config.json",
+        "--model",
+        "unfolded",
+        "--schedule",
+        "progressive",
+        "--data",
+        "work\\interfaces\\rectangles",
+        "--output",
+        "work\\interfaces\\trained"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"output\": \"work\\\\interfaces\\\\trained\", \"status\": \"new_reproduction_not_submitted_experiment\", \"test_mean_nmse\": 0.7470963299274445}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.run",
+        "--evaluate",
+        "work\\interfaces\\trained\\best.pt",
+        "--data",
+        "work\\interfaces\\rectangles",
+        "--output",
+        "work\\interfaces\\reload"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"output\": \"work\\\\interfaces\\\\reload\", \"status\": \"new_reproduction_not_submitted_experiment\", \"test_mean_nmse\": 0.7470963299274445}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.prepare_rl",
+        "--images",
+        "work\\interfaces\\generated_pngs",
+        "--test-only",
+        "--background",
+        "0.0001",
+        "--output",
+        "work\\interfaces\\image_adapter"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"output\": \"work\\\\interfaces\\\\image_adapter\", \"splits\": {\"test\": 3}, \"status\": \"new_data_not_submitted_experiment\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.run",
+        "--evaluate",
+        "work\\interfaces\\trained\\best.pt",
+        "--data",
+        "work\\interfaces\\image_adapter",
+        "--output",
+        "work\\interfaces\\ood_evaluation"
+      ],
+      "exit_code": 0,
+      "stdout": "{\"output\": \"work\\\\interfaces\\\\ood_evaluation\", \"status\": \"new_reproduction_not_submitted_experiment\", \"test_mean_nmse\": 0.24710367123285928}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.run",
+        "--smoke",
+        "--output",
+        "work\\interfaces\\trained"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<workspace>\\repro\\run.py\", line 336, in <module>\n    main()\n    ~~~~^^\n  File \"<workspace>\\repro\\run.py\", line 240, in main\n    raise FileExistsError(\"Use a new output directory; overwriting experiment evidence is disabled\")\nFileExistsError: Use a new output directory; overwriting experiment evidence is disabled\n"
+    },
+    {
+      "argv": [
+        "-m",
+        "repro.run",
+        "--evaluate",
+        "work\\interfaces\\trained\\best.pt",
+        "--data",
+        "work\\interfaces\\leakage",
+        "--output",
+        "work\\interfaces\\leakage_output"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<workspace>\\repro\\run.py\", line 336, in <module>\n    main()\n    ~~~~^^\n  File \"<workspace>\\repro\\run.py\", line 280, in main\n    check_ood(state[\"data_provenance\"], data)\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\repro\\run.py\", line 215, in check_ood\n    raise ValueError(\"Evaluation images overlap training/validation targets\")\nValueError: Evaluation images overlap training/validation targets\n"
+    },
+    {
+      "argv": [
+        "run_all.py",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "usage: run_all.py [-h] [--quick] [--compton-only]\n\noptions:\n  -h, --help      show this help message and exit\n  --quick\n  --compton-only\n",
+      "stderr": ""
+    }
+  ],
+  "checkpoint_metrics_equal": true,
+  "passed": true
+}

@@ -68,6 +68,15 @@ def make_compton_manifest(root: Path, seed: int = 20260920, bag_events: int = CO
     """Build exact event-disjoint bags from nonempty Compton rows."""
     out = root / "outputs" / f"compton_split_manifest_nonempty_{bag_events}_balanced.npz"
     if out.exists():
+        with np.load(out, allow_pickle=False) as cached:
+            if int(cached["seed"]) != seed:
+                raise ValueError("Existing Compton manifest has a different seed; use a fresh data directory")
+            bags = [cached[f"{s}_event_indices"] for s in ("train", "validation", "test")]
+            if any(x.ndim != 2 or x.shape[1] != bag_events for x in bags):
+                raise ValueError("Existing Compton manifest has an incompatible bag size")
+            used = np.concatenate([x.ravel() for x in bags])
+            if len(np.unique(used)) != len(used):
+                raise ValueError("Existing Compton manifest repeats events within or across splits")
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     path = root / "data" / "compton_camera_preprocessed" / "compton_events_processed.npz"
@@ -314,6 +323,13 @@ def rectangle_event_sets(root: Path, realizations: int, seed: int = 20260922,
     nonempty = np.zeros(len(pos), dtype=bool)
     nonempty[nonempty_compton_events(root)] = True
     valid &= nonempty
+    # New evaluation safeguard: only use the frozen test pool. Previous source
+    # sampled the entire eligible pool and could reuse training/validation events.
+    manifest_path = make_compton_manifest(root, bag_events=bag_events)
+    with np.load(manifest_path, allow_pickle=False) as manifest:
+        held_out = np.zeros(len(pos), dtype=bool)
+        held_out[manifest["test_event_indices"].ravel()] = True
+    valid &= held_out
     rng = np.random.default_rng(seed); result = []
     frame_sources = []
     for x in levels:
